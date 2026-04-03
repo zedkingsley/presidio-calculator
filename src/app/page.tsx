@@ -8,6 +8,7 @@ import SelectedUnitCard from "../components/SelectedUnitCard";
 import TimelineSection from "../components/TimelineSection";
 import AssumptionsPanel from "../components/AssumptionsPanel";
 import ContextSection from "../components/ContextSection";
+import ShareCard from "../components/ShareCard";
 import { Listing } from "../data/listings";
 import { Thresholds, formatCurrency } from "../lib/calculations";
 
@@ -147,9 +148,9 @@ function Calculator() {
             </div>
           </section>
 
-          {/* Assumptions + Share */}
+          {/* Assumptions */}
           <section id="assumptions" className="scroll-mt-8 py-6 px-4">
-            <div className="max-w-xl mx-auto space-y-4">
+            <div className="max-w-xl mx-auto">
               <AssumptionsPanel
                 rentIncrease={rentIncrease}
                 incomeGrowth={incomeGrowth}
@@ -158,12 +159,20 @@ function Calculator() {
                 onIncomeGrowthChange={setIncomeGrowth}
                 onThresholdsChange={setThresholds}
               />
-              <button
-                onClick={handleShare}
-                className="w-full bg-surface border border-border rounded-xl py-3 text-sm text-text-muted hover:text-accent hover:border-accent/30 transition-all cursor-pointer"
-              >
-                📋 Copy shareable link
-              </button>
+            </div>
+          </section>
+
+          {/* Share Card */}
+          <section className="py-6 px-4">
+            <div className="max-w-xl mx-auto">
+              <ShareCard
+                income={income}
+                listing={selectedListing}
+                customRent={customRent}
+                rentIncrease={rentIncrease}
+                incomeGrowth={incomeGrowth}
+                thresholds={thresholds}
+              />
             </div>
           </section>
 
