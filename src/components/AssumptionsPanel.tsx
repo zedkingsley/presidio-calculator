@@ -81,7 +81,7 @@ export default function AssumptionsPanel({
         </div>
         <p className="text-[11px] text-text-dim mt-2 leading-relaxed">
           Default 1.5% reflects typical wage growth. Adjust to see if your
-          raises can keep pace with 7% rent hikes.
+          raises can keep pace with 5.5% rent hikes.
         </p>
       </div>
 

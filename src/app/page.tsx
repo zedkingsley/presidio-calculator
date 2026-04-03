@@ -19,7 +19,7 @@ function Calculator() {
   // Parse URL params
   const initialIncome = searchParams.has("income") ? Number(searchParams.get("income")) : 180000;
   const initialRent = Number(searchParams.get("rent")) || 0;
-  const initialIncrease = Number(searchParams.get("increase")) || 7;
+  const initialIncrease = Number(searchParams.get("increase")) || 5.5;
   const initialGrowth = searchParams.has("growth") ? Number(searchParams.get("growth")) : 1.5;
 
   const [income, setIncome] = useState(initialIncome);
@@ -39,7 +39,7 @@ function Calculator() {
     const params = new URLSearchParams();
     if (income > 0) params.set("income", String(income));
     if (customRent) params.set("rent", String(customRent));
-    if (rentIncrease !== 7) params.set("increase", String(rentIncrease));
+    if (rentIncrease !== 5.5) params.set("increase", String(rentIncrease));
     if (incomeGrowth !== 1.5) params.set("growth", String(incomeGrowth));
     const qs = params.toString();
     router.replace(qs ? `?${qs}` : "/", { scroll: false });
