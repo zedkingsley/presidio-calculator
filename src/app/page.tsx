@@ -1,65 +1,215 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useEffect, useCallback, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import IncomeInput from "../components/IncomeInput";
+import ListingsGrid from "../components/ListingsGrid";
+import SelectedUnitCard from "../components/SelectedUnitCard";
+import TimelineSection from "../components/TimelineSection";
+import AssumptionsPanel from "../components/AssumptionsPanel";
+import ContextSection from "../components/ContextSection";
+import { Listing } from "../data/listings";
+import { Thresholds, formatCurrency } from "../lib/calculations";
+
+function Calculator() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  // Parse URL params
+  const initialIncome = Number(searchParams.get("income")) || 0;
+  const initialRent = Number(searchParams.get("rent")) || 0;
+  const initialIncrease = Number(searchParams.get("increase")) || 5.5;
+  const initialGrowth = Number(searchParams.get("growth")) || 0;
+
+  const [income, setIncome] = useState(initialIncome);
+  const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
+  const [customRent, setCustomRent] = useState<number | null>(
+    initialRent > 0 ? initialRent : null
+  );
+  const [rentIncrease, setRentIncrease] = useState(initialIncrease);
+  const [incomeGrowth, setIncomeGrowth] = useState(initialGrowth);
+  const [thresholds, setThresholds] = useState<Thresholds>({
+    affordable: 30,
+    unaffordable: 50,
+  });
+
+  // Update URL params when inputs change
+  const updateUrl = useCallback(() => {
+    const params = new URLSearchParams();
+    if (income > 0) params.set("income", String(income));
+    if (customRent) params.set("rent", String(customRent));
+    if (rentIncrease !== 5.5) params.set("increase", String(rentIncrease));
+    if (incomeGrowth !== 0) params.set("growth", String(incomeGrowth));
+    const qs = params.toString();
+    router.replace(qs ? `?${qs}` : "/", { scroll: false });
+  }, [income, customRent, rentIncrease, incomeGrowth, router]);
+
+  useEffect(() => {
+    const timer = setTimeout(updateUrl, 500);
+    return () => clearTimeout(timer);
+  }, [updateUrl]);
+
+  // Active rent for timeline
+  const activeRent = customRent ?? selectedListing?.rent ?? null;
+  const hasSelection = activeRent !== null;
+
+  const handleSelectListing = useCallback((listing: Listing) => {
+    setSelectedListing(listing);
+    setCustomRent(null);
+  }, []);
+
+  const handleCustomRentChange = useCallback((rent: number | null) => {
+    setCustomRent(rent);
+    if (rent !== null) {
+      setSelectedListing(null);
+    }
+  }, []);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedListing(null);
+    setCustomRent(null);
+  }, []);
+
+  const handleShare = useCallback(() => {
+    navigator.clipboard.writeText(window.location.href);
+  }, []);
+
+  return (
+    <main className="min-h-screen">
+      {/* Hero */}
+      <header className="pt-16 pb-10 md:pt-24 md:pb-14 px-4">
+        <div className="max-w-3xl mx-auto text-center">
+          <h1 className="font-display font-black text-4xl md:text-6xl lg:text-7xl tracking-tight leading-[1.1]">
+            The Presidio
+            <br />
+            <span className="text-accent">Rent Clock</span>
+          </h1>
+          <p className="text-text-muted text-base md:text-lg mt-5 max-w-xl mx-auto leading-relaxed">
+            The Presidio Trust raises rent 5–10% every year. No rent control. No
+            protection. How long until it prices you out?
+          </p>
+        </div>
+      </header>
+
+      {/* Income Input */}
+      <section className="py-8 px-4">
+        <div className="max-w-md mx-auto">
+          <IncomeInput income={income} onIncomeChange={setIncome} />
+        </div>
+      </section>
+
+      {/* After selection: Selected unit + Timeline hero */}
+      {income > 0 && hasSelection && (
+        <>
+          {/* Selected unit card */}
+          <section className="py-4 px-4">
+            <div className="max-w-xl mx-auto">
+              <SelectedUnitCard
+                listing={selectedListing}
+                customRent={customRent}
+                income={income}
+                thresholds={thresholds}
+                onChangeUnit={handleClearSelection}
+                onCustomRentChange={handleCustomRentChange}
+              />
+            </div>
+          </section>
+
+          {/* Timeline (hero number + chart + table) */}
+          <section className="py-4 px-4">
+            <div className="max-w-3xl mx-auto">
+              <TimelineSection
+                rent={activeRent}
+                income={income}
+                rentIncrease={rentIncrease}
+                incomeGrowth={incomeGrowth}
+                thresholds={thresholds}
+              />
+            </div>
+          </section>
+
+          {/* Assumptions + Share */}
+          <section className="py-8 px-4">
+            <div className="max-w-xl mx-auto space-y-4">
+              <AssumptionsPanel
+                rentIncrease={rentIncrease}
+                incomeGrowth={incomeGrowth}
+                thresholds={thresholds}
+                onRentIncreaseChange={setRentIncrease}
+                onIncomeGrowthChange={setIncomeGrowth}
+                onThresholdsChange={setThresholds}
+              />
+              <button
+                onClick={handleShare}
+                className="w-full bg-surface border border-border rounded-xl py-3 text-sm text-text-muted hover:text-accent hover:border-accent/30 transition-all cursor-pointer"
+              >
+                📋 Copy shareable link
+              </button>
+            </div>
+          </section>
+
+          {/* Context */}
+          <section className="py-8 px-4">
+            <div className="max-w-3xl mx-auto">
+              <ContextSection />
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* Before selection: Show listings grid */}
+      {income > 0 && !hasSelection && (
+        <>
+          <section className="py-8 px-4">
+            <div className="max-w-5xl mx-auto">
+              <ListingsGrid
+                income={income}
+                thresholds={thresholds}
+                selectedListing={selectedListing}
+                onSelectListing={handleSelectListing}
+                customRent={customRent}
+                onCustomRentChange={handleCustomRentChange}
+              />
+            </div>
+          </section>
+
+          {/* Context (show even before selection) */}
+          <section className="py-8 px-4">
+            <div className="max-w-3xl mx-auto">
+              <ContextSection />
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* Pre-income state */}
+      {income === 0 && (
+        <div className="py-20 px-4 text-center">
+          <p className="text-text-dim text-lg font-display italic">
+            Enter your income to see which Presidio units you can afford.
+          </p>
+          <p className="text-text-dim/50 text-sm mt-2">
+            SF median household income: ~$120,000
+          </p>
+        </div>
+      )}
+
+      {/* Spacer */}
+      <div className="h-20" />
+    </main>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-text-dim font-display text-xl">Loading...</div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      }
+    >
+      <Calculator />
+    </Suspense>
   );
 }
