@@ -33,10 +33,10 @@ export default function ListingsGrid({
     categorized[tier].push(listing);
   });
 
-  // Sort each category by rent descending (highest first)
+  // Affordable: highest first (best you can get). Stretched/Unaffordable: lowest first (closest to reachable).
   categorized.affordable.sort((a, b) => b.rent - a.rent);
-  categorized.stretched.sort((a, b) => b.rent - a.rent);
-  categorized.unaffordable.sort((a, b) => b.rent - a.rent);
+  categorized.stretched.sort((a, b) => a.rent - b.rent);
+  categorized.unaffordable.sort((a, b) => a.rent - b.rent);
 
   const columns = [
     {

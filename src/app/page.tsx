@@ -16,7 +16,7 @@ function Calculator() {
   const router = useRouter();
 
   // Parse URL params
-  const initialIncome = Number(searchParams.get("income")) || 0;
+  const initialIncome = searchParams.has("income") ? Number(searchParams.get("income")) : 180000;
   const initialRent = Number(searchParams.get("rent")) || 0;
   const initialIncrease = Number(searchParams.get("increase")) || 5.5;
   const initialGrowth = searchParams.has("growth") ? Number(searchParams.get("growth")) : 1.5;
