@@ -219,24 +219,28 @@ export default function TimelineSection({
             You’ll pay <span className="font-semibold text-text">{formatCurrency(cumulativeRent)}</span> in rent before you’re priced out.
           </p>
         )}
-        {milestones.length > 0 && (
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            {milestones.map((m, i) => (
-              <span
-                key={i}
-                className="text-xs bg-surface border border-border rounded-full px-3 py-1 text-text-dim"
-              >
-                {m}
-              </span>
-            ))}
-          </div>
+        {yearsUntilStretched !== null && yearsUntilStretched > 0 && (
+          <p className="text-text-dim text-sm mt-3">
+            <span className="text-yellow font-semibold">{yearsUntilStretched}</span> years until cost-burdened
+            <span className="mx-2 text-text-dim/40">·</span>
+            <a
+              href="#assumptions"
+              className="text-text-dim hover:text-accent transition-colors underline underline-offset-2"
+            >
+              Adjust assumptions
+            </a>
+          </p>
         )}
-        <a
-          href="#assumptions"
-          className="inline-block mt-3 text-xs text-text-dim hover:text-accent transition-colors underline underline-offset-2"
-        >
-          Adjust assumptions ↓
-        </a>
+        {(yearsUntilStretched === null || yearsUntilStretched === 0) && (
+          <p className="text-text-dim text-sm mt-3">
+            <a
+              href="#assumptions"
+              className="hover:text-accent transition-colors underline underline-offset-2"
+            >
+              Adjust assumptions
+            </a>
+          </p>
+        )}
       </div>
 
       {/* Visual bar chart */}
