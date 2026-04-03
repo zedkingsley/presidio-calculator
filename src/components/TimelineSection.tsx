@@ -117,6 +117,12 @@ export default function TimelineSection({
   const yearsUntilUnaffordable = getYearsUntilTier(timeline, "unaffordable");
   const currentTier = timeline[0]?.tier;
 
+  // Cumulative rent paid until unaffordable (or all 20 years)
+  const yearsToSum = yearsUntilUnaffordable ?? timeline.length;
+  const cumulativeRent = timeline
+    .slice(0, yearsToSum)
+    .reduce((sum, row) => sum + row.annualRent, 0);
+
   // Hero message
   let heroNumber: string;
   let heroMessage: string;
@@ -130,6 +136,24 @@ export default function TimelineSection({
   } else {
     heroNumber = `${yearsUntilUnaffordable}`;
     heroMessage = `years until this unit becomes unaffordable`;
+  }
+
+  // Kicker line — visceral translation of the number
+  let kickerLine: string | null = null;
+  if (yearsUntilUnaffordable === 0) {
+    kickerLine = "This unit is already out of reach.";
+  } else if (yearsUntilUnaffordable !== null) {
+    if (yearsUntilUnaffordable <= 3) {
+      kickerLine = "You'd barely finish unpacking.";
+    } else if (yearsUntilUnaffordable <= 7) {
+      kickerLine = "Your kindergartner won't finish elementary school here.";
+    } else if (yearsUntilUnaffordable <= 12) {
+      kickerLine = "Your newborn won't make it to middle school.";
+    } else if (yearsUntilUnaffordable <= 18) {
+      kickerLine = "Your baby won't graduate high school in this home.";
+    } else {
+      kickerLine = "Even with a comfortable income, the clock is still ticking.";
+    }
   }
 
   // Sub-milestones
@@ -182,11 +206,21 @@ export default function TimelineSection({
             {heroNumber}
           </span>
         </div>
-        <p className="text-text-muted text-lg md:text-xl mt-3 max-w-md mx-auto">
+        <p className="text-text-muted text-lg md:text-xl mt-2 max-w-md mx-auto">
           {heroMessage}
         </p>
+        {kickerLine && (
+          <p className="text-text-dim text-sm md:text-base mt-2 italic max-w-md mx-auto">
+            {kickerLine}
+          </p>
+        )}
+        {cumulativeRent > 0 && yearsUntilUnaffordable !== null && yearsUntilUnaffordable > 0 && (
+          <p className="text-text-dim text-sm mt-3 max-w-md mx-auto">
+            You’ll pay <span className="font-semibold text-text">{formatCurrency(cumulativeRent)}</span> in rent before you’re priced out.
+          </p>
+        )}
         {milestones.length > 0 && (
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
             {milestones.map((m, i) => (
               <span
                 key={i}
