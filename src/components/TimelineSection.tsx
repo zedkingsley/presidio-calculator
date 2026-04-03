@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   AffordabilityResult,
   calculateTimeline,
@@ -157,6 +158,9 @@ export default function TimelineSection({
 
   milestones.sort();
 
+  const [showAllYears, setShowAllYears] = useState(false);
+  const visibleTimeline = showAllYears ? timeline : timeline.slice(0, 5);
+
   return (
     <div id="timeline" className="scroll-mt-8">
       {/* Hero number */}
@@ -193,6 +197,12 @@ export default function TimelineSection({
             ))}
           </div>
         )}
+        <a
+          href="#assumptions"
+          className="inline-block mt-3 text-xs text-text-dim hover:text-accent transition-colors underline underline-offset-2"
+        >
+          Adjust assumptions ↓
+        </a>
       </div>
 
       {/* Visual bar chart */}
@@ -212,7 +222,7 @@ export default function TimelineSection({
             </tr>
           </thead>
           <tbody>
-            {timeline.map((row, i) => {
+            {visibleTimeline.map((row, i) => {
               const statusIcon =
                 row.tier === "affordable"
                   ? "✅"
@@ -265,6 +275,14 @@ export default function TimelineSection({
             })}
           </tbody>
         </table>
+        {!showAllYears && timeline.length > 5 && (
+          <button
+            onClick={() => setShowAllYears(true)}
+            className="w-full py-3 text-sm text-text-muted hover:text-accent transition-colors cursor-pointer border-t border-border/50"
+          >
+            Show all {timeline.length} years ↓
+          </button>
+        )}
       </div>
     </div>
   );

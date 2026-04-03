@@ -56,12 +56,14 @@ function Calculator() {
   const handleSelectListing = useCallback((listing: Listing) => {
     setSelectedListing(listing);
     setCustomRent(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleCustomRentChange = useCallback((rent: number | null) => {
     setCustomRent(rent);
     if (rent !== null) {
       setSelectedListing(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
@@ -146,7 +148,7 @@ function Calculator() {
           </section>
 
           {/* Assumptions + Share */}
-          <section className="py-6 px-4">
+          <section id="assumptions" className="scroll-mt-8 py-6 px-4">
             <div className="max-w-xl mx-auto space-y-4">
               <AssumptionsPanel
                 rentIncrease={rentIncrease}
