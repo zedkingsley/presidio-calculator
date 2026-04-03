@@ -76,34 +76,51 @@ function Calculator() {
 
   return (
     <main className="min-h-screen">
-      {/* Hero */}
-      <header className="pt-16 pb-10 md:pt-24 md:pb-14 px-4">
+      {/* Hero — compact when unit is selected */}
+      <header className={`px-4 ${hasSelection ? 'pt-8 pb-4 md:pt-12 md:pb-6' : 'pt-16 pb-10 md:pt-24 md:pb-14'}`}>
         <div className="max-w-3xl mx-auto text-center">
-          <h1 className="font-display font-black text-4xl md:text-6xl lg:text-7xl tracking-tight leading-[1.1]">
-            The Presidio
-            <br />
+          <h1 className={`font-display font-black tracking-tight leading-[1.1] ${hasSelection ? 'text-2xl md:text-3xl' : 'text-4xl md:text-6xl lg:text-7xl'}`}>
+            The Presidio{' '}
             <span className="text-accent">Rent Clock</span>
           </h1>
-          <p className="text-text-muted text-base md:text-lg mt-5 max-w-xl mx-auto leading-relaxed">
-            The Presidio Trust raises rent 5–10% every year. No rent control. No
-            protection. How long until it prices you out?
-          </p>
+          {!hasSelection && (
+            <p className="text-text-muted text-base md:text-lg mt-5 max-w-xl mx-auto leading-relaxed">
+              The Presidio Trust raises rent 5–10% every year. No rent control. No
+              protection. How long until it prices you out?
+            </p>
+          )}
         </div>
       </header>
 
-      {/* Income Input */}
-      <section className="py-8 px-4">
+      {/* Income Input — compact when unit is selected */}
+      <section className={`px-4 ${hasSelection ? 'py-3' : 'py-8'}`}>
         <div className="max-w-md mx-auto">
-          <IncomeInput income={income} onIncomeChange={setIncome} />
+          {hasSelection ? (
+            <div className="text-center">
+              <span className="text-text-dim text-xs uppercase tracking-[0.15em]">Income </span>
+              <span className="font-display font-semibold text-text text-lg">{formatCurrency(income)}</span>
+              <span className="text-text-dim text-xs">/yr</span>
+              <button
+                onClick={() => {
+                  handleClearSelection();
+                }}
+                className="ml-3 text-xs text-text-muted hover:text-accent transition-colors cursor-pointer underline underline-offset-2"
+              >
+                edit
+              </button>
+            </div>
+          ) : (
+            <IncomeInput income={income} onIncomeChange={setIncome} />
+          )}
         </div>
       </section>
 
-      {/* After selection: Selected unit + Timeline hero */}
+      {/* After selection: Compact summary + Timeline */}
       {income > 0 && hasSelection && (
         <>
-          {/* Selected unit card */}
-          <section className="py-4 px-4">
-            <div className="max-w-xl mx-auto">
+          {/* Compact inline summary */}
+          <section className="px-4 pb-2">
+            <div className="max-w-2xl mx-auto">
               <SelectedUnitCard
                 listing={selectedListing}
                 customRent={customRent}
@@ -115,9 +132,9 @@ function Calculator() {
             </div>
           </section>
 
-          {/* Timeline (hero number + chart + table) */}
-          <section className="py-4 px-4">
-            <div className="max-w-3xl mx-auto">
+          {/* Timeline (hero number + chart + table) — tight spacing */}
+          <section className="px-4">
+            <div className="max-w-2xl mx-auto">
               <TimelineSection
                 rent={activeRent}
                 income={income}
@@ -129,7 +146,7 @@ function Calculator() {
           </section>
 
           {/* Assumptions + Share */}
-          <section className="py-8 px-4">
+          <section className="py-6 px-4">
             <div className="max-w-xl mx-auto space-y-4">
               <AssumptionsPanel
                 rentIncrease={rentIncrease}
@@ -149,8 +166,8 @@ function Calculator() {
           </section>
 
           {/* Context */}
-          <section className="py-8 px-4">
-            <div className="max-w-3xl mx-auto">
+          <section className="py-6 px-4">
+            <div className="max-w-2xl mx-auto">
               <ContextSection />
             </div>
           </section>

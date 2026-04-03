@@ -26,7 +26,7 @@ function TimelineBar({ timeline, thresholds }: { timeline: AffordabilityResult[]
   const unaffordablePct = (thresholds.unaffordable / scale) * 100;
 
   return (
-    <div className="mt-8 mb-6">
+    <div className="mt-4 mb-4">
       {/* Chart wrapper: bars + overlaid threshold lines share the same positioned container */}
       <div className="relative h-48">
         {/* Threshold lines — use `top` calculated from top edge so CSS is straightforward */}
@@ -160,7 +160,7 @@ export default function TimelineSection({
   return (
     <div id="timeline" className="scroll-mt-8">
       {/* Hero number */}
-      <div className="text-center py-10 md:py-14">
+      <div className="text-center py-6 md:py-8">
         <div className="font-display font-black text-7xl md:text-9xl tracking-tight">
           <span
             className={
@@ -199,7 +199,7 @@ export default function TimelineSection({
       <TimelineBar timeline={timeline} thresholds={thresholds} />
 
       {/* Year-by-year table */}
-      <div className="mt-8 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-text-dim text-xs uppercase tracking-wider">
