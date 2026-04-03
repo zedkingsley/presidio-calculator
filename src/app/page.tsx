@@ -19,7 +19,7 @@ function Calculator() {
   const initialIncome = Number(searchParams.get("income")) || 0;
   const initialRent = Number(searchParams.get("rent")) || 0;
   const initialIncrease = Number(searchParams.get("increase")) || 5.5;
-  const initialGrowth = Number(searchParams.get("growth")) || 0;
+  const initialGrowth = searchParams.has("growth") ? Number(searchParams.get("growth")) : 1.5;
 
   const [income, setIncome] = useState(initialIncome);
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
@@ -39,7 +39,7 @@ function Calculator() {
     if (income > 0) params.set("income", String(income));
     if (customRent) params.set("rent", String(customRent));
     if (rentIncrease !== 5.5) params.set("increase", String(rentIncrease));
-    if (incomeGrowth !== 0) params.set("growth", String(incomeGrowth));
+    if (incomeGrowth !== 1.5) params.set("growth", String(incomeGrowth));
     const qs = params.toString();
     router.replace(qs ? `?${qs}` : "/", { scroll: false });
   }, [income, customRent, rentIncrease, incomeGrowth, router]);

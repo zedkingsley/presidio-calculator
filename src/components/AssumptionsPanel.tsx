@@ -80,8 +80,8 @@ export default function AssumptionsPanel({
           <span>10%</span>
         </div>
         <p className="text-[11px] text-text-dim mt-2 leading-relaxed">
-          Default 0% shows worst case. Add income growth to see if your raises
-          can keep pace.
+          Default 1.5% reflects typical wage growth. Adjust to see if your
+          raises can keep pace with 5.5% rent hikes.
         </p>
       </div>
 

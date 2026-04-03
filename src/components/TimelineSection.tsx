@@ -20,32 +20,36 @@ interface TimelineSectionProps {
 function TimelineBar({ timeline, thresholds }: { timeline: AffordabilityResult[]; thresholds: Thresholds }) {
   const maxPercent = Math.max(...timeline.map((r) => r.percentOfIncome));
   const scale = Math.max(maxPercent, thresholds.unaffordable + 10);
-  const chartHeight = 192; // h-48 in pixels
+
+  // Calculate threshold positions as percentage from bottom of the bars area
+  const affordablePct = (thresholds.affordable / scale) * 100;
+  const unaffordablePct = (thresholds.unaffordable / scale) * 100;
 
   return (
     <div className="mt-8 mb-6">
-      <div className="relative">
-        {/* Threshold lines - positioned absolutely within the chart container */}
-        <div 
-          className="absolute left-0 right-0 border-t border-dashed border-green/50 pointer-events-none z-10"
-          style={{ bottom: `${(thresholds.affordable / scale) * 100}%` }}
+      {/* Chart wrapper: bars + overlaid threshold lines share the same positioned container */}
+      <div className="relative h-48">
+        {/* Threshold lines — use `top` calculated from top edge so CSS is straightforward */}
+        <div
+          className="absolute left-0 right-0 border-t-2 border-dashed border-green/60 pointer-events-none z-10"
+          style={{ top: `${100 - affordablePct}%` }}
         >
-          <span className="absolute right-0 -translate-y-full text-[10px] text-green/70 font-mono bg-background/80 px-1 rounded">
+          <span className="absolute right-0 -top-5 text-[11px] text-green/80 font-mono font-medium bg-background/90 px-1.5 py-0.5 rounded">
             {thresholds.affordable}%
           </span>
         </div>
-        <div 
-          className="absolute left-0 right-0 border-t border-dashed border-red/50 pointer-events-none z-10"
-          style={{ bottom: `${(thresholds.unaffordable / scale) * 100}%` }}
+        <div
+          className="absolute left-0 right-0 border-t-2 border-dashed border-red/60 pointer-events-none z-10"
+          style={{ top: `${100 - unaffordablePct}%` }}
         >
-          <span className="absolute right-0 -translate-y-full text-[10px] text-red/70 font-mono bg-background/80 px-1 rounded">
+          <span className="absolute right-0 -top-5 text-[11px] text-red/80 font-mono font-medium bg-background/90 px-1.5 py-0.5 rounded">
             {thresholds.unaffordable}%
           </span>
         </div>
 
-        {/* Bar chart */}
-        <div className="flex items-end gap-[2px] h-48">
-          {timeline.map((row, i) => {
+        {/* Bars */}
+        <div className="flex items-end gap-[2px] h-full">
+          {timeline.map((row) => {
             const height = (row.percentOfIncome / scale) * 100;
             let color = "bg-green";
             if (row.percentOfIncome > thresholds.unaffordable) color = "bg-red";
@@ -74,19 +78,19 @@ function TimelineBar({ timeline, thresholds }: { timeline: AffordabilityResult[]
             );
           })}
         </div>
+      </div>
 
-        {/* Year labels below chart */}
-        <div className="flex gap-[2px] mt-1">
-          {timeline.map((row, i) => (
-            <div key={row.year} className="flex-1 text-center">
-              {i % 2 === 0 && (
-                <span className="text-[9px] text-text-dim font-mono">
-                  {String(row.year).slice(2)}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
+      {/* Year labels below chart */}
+      <div className="flex gap-[2px] mt-1">
+        {timeline.map((row, i) => (
+          <div key={row.year} className="flex-1 text-center">
+            {i % 2 === 0 && (
+              <span className="text-[9px] text-text-dim font-mono">
+                {String(row.year).slice(2)}
+              </span>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -201,9 +205,8 @@ export default function TimelineSection({
             <tr className="border-b border-border text-text-dim text-xs uppercase tracking-wider">
               <th className="text-left py-3 px-2 font-medium">Year</th>
               <th className="text-right py-3 px-2 font-medium">Rent/mo</th>
-              <th className="text-right py-3 px-2 font-medium hidden sm:table-cell">
-                Income/mo
-              </th>
+              <th className="text-right py-3 px-2 font-medium hidden sm:table-cell">Rent/yr</th>
+              <th className="text-right py-3 px-2 font-medium hidden sm:table-cell">Income/yr</th>
               <th className="text-right py-3 px-2 font-medium">% Income</th>
               <th className="text-center py-3 px-2 font-medium">Status</th>
             </tr>
@@ -244,7 +247,12 @@ export default function TimelineSection({
                   <td
                     className={`py-2.5 px-2 text-right font-mono hidden sm:table-cell ${rowColor}`}
                   >
-                    {formatCurrency(row.monthlyIncome)}
+                    {formatCurrency(row.annualRent)}
+                  </td>
+                  <td
+                    className={`py-2.5 px-2 text-right font-mono hidden sm:table-cell ${rowColor}`}
+                  >
+                    {formatCurrency(row.annualIncome)}
                   </td>
                   <td className={`py-2.5 px-2 text-right font-mono font-medium ${rowColor}`}>
                     {formatPercent(row.percentOfIncome)}
